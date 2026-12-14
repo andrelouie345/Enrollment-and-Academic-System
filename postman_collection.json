@@ -1,0 +1,1055 @@
+{
+  "info": {
+    "_postman_id": "sims-api-collection-v3",
+    "name": "Student Information Management System (Complete API Test Suite)",
+    "description": "Comprehensive Postman collection containing all REST API endpoints with automated auth token capture and full URL endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdStudentId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "createdProgramId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "createdCourseId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "createdTermId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "createdOfferingId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "createdEnrollmentId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "createdGradeId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00. Documentation",
+      "item": [
+        {
+          "name": "Get OpenAPI Specification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Valid OpenAPI schema', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.openapi).to.eql('3.0.0');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "http://localhost:8000/api/docs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01. Authentication",
+      "item": [
+        {
+          "name": "Login (Admin) [Auto-Captures Token]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login Successful (Status 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "    pm.collectionVariables.set('authToken', json.data.token);",
+                  "    pm.test('Auth token captured and stored', function () {",
+                  "        pm.expect(json.data.token).to.be.a('string');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Get Current Authenticated User (Me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Authenticated user returned', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data.email).to.eql('admin@example.com');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Academic Programs",
+      "item": [
+        {
+          "name": "List Programs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.data && json.data.data.length > 0) {",
+                  "    pm.collectionVariables.set('createdProgramId', json.data.data[0].id.toString());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/programs?search=&status=ACTIVE&page=1&per_page=15"
+          }
+        },
+        {
+          "name": "Get Program by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/programs/{{createdProgramId}}"
+          }
+        },
+        {
+          "name": "Create Program",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Created (Status 201)', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) { pm.collectionVariables.set('createdProgramId', json.data.id.toString()); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BSIT-TEST\",\n  \"name\": \"Bachelor of Science in Information Technology (Test)\",\n  \"description\": \"Focuses on practical technology applications and web systems.\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/programs"
+          }
+        },
+        {
+          "name": "Update Program",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated program description.\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/programs/{{createdProgramId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Courses",
+      "item": [
+        {
+          "name": "List Courses",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.data && json.data.data.length > 0) {",
+                  "    pm.collectionVariables.set('createdCourseId', json.data.data[0].id.toString());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/courses?search=&status=ACTIVE&page=1&per_page=15"
+          }
+        },
+        {
+          "name": "Get Course by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/courses/{{createdCourseId}}"
+          }
+        },
+        {
+          "name": "Create Course",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Created (Status 201)', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) { pm.collectionVariables.set('createdCourseId', json.data.id.toString()); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course_code\": \"IT-301-TEST\",\n  \"course_title\": \"Web Systems & Technologies\",\n  \"description\": \"Comprehensive introduction to REST APIs, web architectures, and client-server communication.\",\n  \"units\": 3,\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/courses"
+          }
+        },
+        {
+          "name": "Update Course",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"units\": 4,\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/courses/{{createdCourseId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Academic Terms",
+      "item": [
+        {
+          "name": "List Academic Terms",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.data && json.data.data.length > 0) {",
+                  "    pm.collectionVariables.set('createdTermId', json.data.data[0].id.toString());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/academic-terms?search=&status=ACTIVE&page=1&per_page=15"
+          }
+        },
+        {
+          "name": "Get Academic Term by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/academic-terms/{{createdTermId}}"
+          }
+        },
+        {
+          "name": "Create Academic Term",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Created (Status 201)', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) { pm.collectionVariables.set('createdTermId', json.data.id.toString()); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"academic_year\": \"2026-2027\",\n  \"semester\": \"1ST\",\n  \"start_date\": \"2026-08-15\",\n  \"end_date\": \"2026-12-20\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/academic-terms"
+          }
+        },
+        {
+          "name": "Update Academic Term",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/academic-terms/{{createdTermId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Course Offerings",
+      "item": [
+        {
+          "name": "List Course Offerings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.data && json.data.data.length > 0) {",
+                  "    pm.collectionVariables.set('createdOfferingId', json.data.data[0].id.toString());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/course-offerings?page=1&per_page=15"
+          }
+        },
+        {
+          "name": "Get Course Offering by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/course-offerings/{{createdOfferingId}}"
+          }
+        },
+        {
+          "name": "Create Course Offering",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Created (Status 201)', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) { pm.collectionVariables.set('createdOfferingId', json.data.id.toString()); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course_id\": 1,\n  \"academic_term_id\": 1,\n  \"instructor_id\": 3,\n  \"section\": \"BSIT-3A\",\n  \"schedule\": \"MWF 10:00AM - 11:30AM\",\n  \"room\": \"Lab 402\",\n  \"capacity\": 40,\n  \"status\": \"OPEN\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/course-offerings"
+          }
+        },
+        {
+          "name": "Update Course Offering",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"schedule\": \"TTH 1:00PM - 2:30PM\",\n  \"room\": \"Room 501\",\n  \"capacity\": 45,\n  \"status\": \"OPEN\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/course-offerings/{{createdOfferingId}}"
+          }
+        },
+        {
+          "name": "Get Students Enrolled in Offering",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/course-offerings/{{createdOfferingId}}/students"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Students",
+      "item": [
+        {
+          "name": "List Students (Search, Filter, Paginate)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.items && json.data.items.length > 0) {",
+                  "    pm.collectionVariables.set('createdStudentId', json.data.items[0].id.toString());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/students?search=&program_id=&year_level=&page=1&per_page=15"
+          }
+        },
+        {
+          "name": "Get Student by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/students/{{createdStudentId}}"
+          }
+        },
+        {
+          "name": "Create Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Created (Status 201)', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) { pm.collectionVariables.set('createdStudentId', json.data.id.toString()); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_number\": \"SN-2026-88001\",\n  \"first_name\": \"Maria Clara\",\n  \"last_name\": \"De Los Santos\",\n  \"middle_name\": \"Alvarez\",\n  \"email\": \"maria.delossantos2026@gmail.com\",\n  \"birth_date\": \"2004-05-12\",\n  \"contact_number\": \"09171234567\",\n  \"address\": \"123 Rizal Ave, Quezon City\",\n  \"program_id\": 1,\n  \"year_level\": \"1\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/students"
+          }
+        },
+        {
+          "name": "Update Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"year_level\": \"2\",\n  \"contact_number\": \"09189876543\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/students/{{createdStudentId}}"
+          }
+        },
+        {
+          "name": "Get Student Enrollments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/students/{{createdStudentId}}/enrollments"
+          }
+        },
+        {
+          "name": "Get Student Grades",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/students/{{createdStudentId}}/grades"
+          }
+        },
+        {
+          "name": "Get Student Academic Record",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/students/{{createdStudentId}}/academic-record"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Enrollments",
+      "item": [
+        {
+          "name": "List Enrollments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.data && json.data.data.length > 0) {",
+                  "    pm.collectionVariables.set('createdEnrollmentId', json.data.data[0].id.toString());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/enrollments?page=1&per_page=15"
+          }
+        },
+        {
+          "name": "Get Enrollment by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/enrollments/{{createdEnrollmentId}}"
+          }
+        },
+        {
+          "name": "Create Enrollment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Enrollment processed', function () { pm.expect([201, 409]).to.include(pm.response.code); });",
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data && json.data.id) { pm.collectionVariables.set('createdEnrollmentId', json.data.id.toString()); }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_id\": {{createdStudentId}},\n  \"course_offering_id\": {{createdOfferingId}},\n  \"enrollment_date\": \"2026-09-22\",\n  \"status\": \"ENROLLED\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/enrollments"
+          }
+        },
+        {
+          "name": "Update Enrollment Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ENROLLED\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/enrollments/{{createdEnrollmentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Grades",
+      "item": [
+        {
+          "name": "List Grades",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.data && json.data.data.length > 0) {",
+                  "    pm.collectionVariables.set('createdGradeId', json.data.data[0].id.toString());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/grades?page=1&per_page=15"
+          }
+        },
+        {
+          "name": "Get Grade by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/grades/{{createdGradeId}}"
+          }
+        },
+        {
+          "name": "Create or Submit Grade",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Grade created or already exists', function () { pm.expect([201, 409]).to.include(pm.response.code); });",
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data && json.data.id) { pm.collectionVariables.set('createdGradeId', json.data.id.toString()); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollment_id\": {{createdEnrollmentId}},\n  \"midterm_grade\": 89.5,\n  \"final_grade\": 94.0,\n  \"remarks\": \"EXCELLENT\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/grades"
+          }
+        },
+        {
+          "name": "Update Grade",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"midterm_grade\": 91.0,\n  \"final_grade\": 95.5,\n  \"remarks\": \"EXCELLENT\"\n}"
+            },
+            "url": "http://localhost:8000/api/v1/grades/{{createdGradeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. Cleanup & Teardown",
+      "item": [
+        {
+          "name": "Delete Test Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Deleted (Status 204 or 200)', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/students/{{createdStudentId}}"
+          }
+        },
+        {
+          "name": "Logout Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Logged out (Status 200)', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "http://localhost:8000/api/v1/auth/logout"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class AcademicTerm extends Model
+{
+    use HasFactory;
+
+    protected $table = 'academic_terms';
+
+    protected $fillable = [
+        'academic_year',
+        'semester',
+        'start_date',
+        'end_date',
+        'status',
+    ];
+
+    public function courseOfferings(): HasMany
+    {
+        return $this->hasMany(CourseOffering::class);
+    }
+}
